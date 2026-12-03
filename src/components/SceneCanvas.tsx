@@ -12,13 +12,15 @@ const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 interface Props {
   weather: WeatherState;
   cutId: number;
+  /** True once real (or demo) forecast data has arrived; the first time, the scene jumps to it without a transition. */
+  hasData: boolean;
   pixel: boolean;
   pixelSize: number;
   onReady: () => void;
 }
 
 /** Mounts the imperative Three.js engine and feeds it the current weather. */
-export function SceneCanvas({ weather, cutId, pixel, pixelSize, onReady }: Props) {
+export function SceneCanvas({ weather, cutId, hasData, pixel, pixelSize, onReady }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<WeatherScene | null>(null);
   const latest = useRef({ weather, pixel, pixelSize, onReady });
@@ -53,11 +55,14 @@ export function SceneCanvas({ weather, cutId, pixel, pixelSize, onReady }: Props
     };
   }, []);
 
+  const snapped = useRef(false);
   useEffect(() => {
     const cut = cutId !== lastCut.current;
     lastCut.current = cutId;
-    sceneRef.current?.setWeather(weather, { cut });
-  }, [weather, cutId]);
+    const snap = hasData && !snapped.current;
+    if (snap) snapped.current = true;
+    sceneRef.current?.setWeather(weather, { cut, snap });
+  }, [weather, cutId, hasData]);
 
   useEffect(() => sceneRef.current?.setPixel(pixel), [pixel]);
   useEffect(() => sceneRef.current?.setPixelSize(pixelSize), [pixelSize]);

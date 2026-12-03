@@ -45,7 +45,6 @@ interface WeatherStore {
   hanzi: boolean;
   pixel: boolean;
   pixelSize: number;
-  panelOpen: boolean;
 
   loadCity(query: string): Promise<void>;
   loadMyLocation(): Promise<void>;
@@ -62,7 +61,6 @@ interface WeatherStore {
   setHanzi(on: boolean): void;
   setPixel(on: boolean): void;
   setPixelSize(px: number): void;
-  setPanelOpen(open: boolean): void;
 }
 
 let showIndex = 0;
@@ -125,7 +123,6 @@ export const useWeather = create<WeatherStore>()(
         hanzi: true,
         pixel: true,
         pixelSize: 2,
-        panelOpen: false,
 
         loadCity: (query) =>
           load((signal) => (query ? geocode(query, signal) : Promise.resolve(null)), query),
@@ -195,12 +192,17 @@ export const useWeather = create<WeatherStore>()(
         setHanzi: (hanzi) => set({ hanzi }),
         setPixel: (pixel) => set({ pixel }),
         setPixelSize: (pixelSize) => set({ pixelSize, pixel: true }),
-        setPanelOpen: (panelOpen) => set({ panelOpen }),
       };
     },
     {
       name: 'meimei-weather',
-      partialize: (s) => ({ hanzi: s.hanzi, pixel: s.pixel, pixelSize: s.pixelSize, season: s.season }),
+      partialize: (s) => ({ hanzi: s.hanzi, pixel: s.pixel, pixelSize: s.pixelSize }),
+      version: 2,
+      // v1 also stored the season override, which must not stick now that there is no UI to reset it
+      migrate: (p) => {
+        const o = (p ?? {}) as Partial<Pick<WeatherStore, 'hanzi' | 'pixel' | 'pixelSize'>>;
+        return { hanzi: o.hanzi ?? true, pixel: o.pixel ?? true, pixelSize: o.pixelSize ?? 2 };
+      },
     },
   ),
 );

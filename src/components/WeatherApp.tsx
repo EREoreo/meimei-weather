@@ -8,7 +8,6 @@ import { useWeather } from '@/store/weather';
 import { SceneCanvas } from './SceneCanvas';
 import { ForecastBar } from './hud/ForecastBar';
 import { Headline } from './hud/Headline';
-import { SettingsPanel } from './hud/SettingsPanel';
 import { Ticker } from './hud/Ticker';
 import { TopBar } from './hud/TopBar';
 
@@ -27,16 +26,19 @@ export function WeatherApp() {
       hanzi: s.hanzi,
       pixel: s.pixel,
       pixelSize: s.pixelSize,
-      panelOpen: s.panelOpen,
     })),
   );
   const actions = useWeather.getState();
-  const [ready, setReady] = useState(false);
+  const [engineReady, setEngineReady] = useState(false);
+  const hasData = ui.status !== 'idle' && ui.status !== 'loading';
+  // keep the curtain up until the first forecast is in, so the scene doesn't visibly morph from the defaults
+  const ready = engineReady && hasData;
 
   // First visit: try the visitor's location, falling back to Ust-Kamenogorsk / demo data.
   useEffect(() => {
-    if (window.location.hash === '#test') return;
-    void useWeather.getState().loadMyLocation();
+    // screenshot tests drive the weather themselves
+    if (window.location.hash === '#test') useWeather.setState({ status: 'demo' });
+    else void useWeather.getState().loadMyLocation();
   }, []);
 
   // Demo show: cycle through weather combinations.
@@ -73,21 +75,16 @@ export function WeatherApp() {
       <SceneCanvas
         weather={weather}
         cutId={ui.cutId}
+        hasData={hasData}
         pixel={ui.pixel}
         pixelSize={ui.pixelSize}
-        onReady={() => setReady(true)}
+        onReady={() => setEngineReady(true)}
       />
       <div id="loading" className={ready ? 'done' : ''} aria-hidden={ready}>
         Building the world…
       </div>
       <Headline weather={weather} hanzi={ui.hanzi} demo={demo} />
-      <TopBar
-        hour={weather.hour}
-        demo={ui.status === 'demo'}
-        onMenu={() => actions.setPanelOpen(!ui.panelOpen)}
-        onBadge={() => actions.setPanelOpen(true)}
-      />
-      <SettingsPanel weather={weather} />
+      <TopBar hour={weather.hour} demo={ui.status === 'demo'} />
       <Ticker weather={weather} hanzi={ui.hanzi} />
       {ui.mode === 'forecast' && ui.forecast && (
         <ForecastBar

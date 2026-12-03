@@ -769,13 +769,16 @@ controls.enabled=false;APP.fixRoad(16,3.7,1.8,.21,.15);
 
 
 /* =============== MeiMei — snow leopard mascot =============== */
-const LEO={root:new THREE.Group(),inner:new THREE.Group(),ready:false,dist:1.7,side:.78,h:.77,yOff:1.1,yawFix:0,
+const LEO={root:new THREE.Group(),inner:new THREE.Group(),ready:false,dist:1.7,hFrac:.51,yawFix:0,
  bones:{},rest:{},shells:[],jump:0,lastFlash:0,blink:0,nextTwitch:2,twitch:0,twitchEar:'ear.L',nextWave:6,wave:0,lookT:0,look:new THREE.Vector2(),lookTo:new THREE.Vector2()};
 scene.add(LEO.root);LEO.root.add(LEO.inner);
 function placeLeo(){const c=camera.position,t=controls.target;const f=new THREE.Vector3(t.x-c.x,0,t.z-c.z).normalize();const r=new THREE.Vector3(-f.z,0,f.x);
- const x=c.x+f.x*LEO.dist+r.x*LEO.side,z=c.z+f.z*LEO.dist+r.z*LEO.side;LEO.root.position.set(x,c.y-1.8+LEO.yOff+0*terrainH(x,z),z);
- LEO.root.rotation.y=Math.atan2(c.x-x,c.z-z)+LEO.yawFix;LEO.root.scale.setScalar(LEO.h*clamp(camera.aspect/1.77,.72,1))}
-APP.leo=(o)=>{Object.assign(LEO,o);placeLeo()};
+ // size and screen position are derived from the view frustum so the mascot frames the same way on any aspect ratio
+ const asp=camera.aspect,d=LEO.dist,vh=2*d*Math.tan(camera.fov*Math.PI/360);
+ const portrait=asp<.9,h=LEO.hFrac*vh*(portrait?.72:1),xN=portrait?.28:asp<1.5?.54:.5,side=xN*vh*asp/2;
+ const x=c.x+f.x*d+r.x*side,z=c.z+f.z*d+r.z*side;LEO.root.position.set(x,c.y-.7*(h/.77)-(portrait?.12:0),z);
+ LEO.root.rotation.y=Math.atan2(c.x-x,c.z-z)+LEO.yawFix;LEO.root.scale.setScalar(h)}
+APP.leo=(o)=>{Object.assign(LEO,o);placeLeo()};APP.leoInfo=()=>({ready:LEO.ready,pos:LEO.root.position.toArray(),s:LEO.root.scale.x,cam:camera.position.toArray(),fov:camera.fov,asp:camera.aspect,vis:LEO.root.visible,kids:LEO.inner.children.length});
 APP.leoClose=()=>{const p=LEO.root.position,r=LEO.root.rotation.y,h=LEO.root.scale.x;APP.look(p.x+Math.sin(r)*h*1.25,p.y+h*.5,p.z+Math.cos(r)*h*1.25,p.x,p.y+h*.45,p.z)};
 
 /* fur shells: every skinned mesh gets N extruded copies whose fragments are thinned out with a hair-strand noise */
