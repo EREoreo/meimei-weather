@@ -775,8 +775,10 @@ scene.add(LEO.root);LEO.root.add(LEO.inner);
 function placeLeo(){const c=camera.position,t=controls.target;const f=new THREE.Vector3(t.x-c.x,0,t.z-c.z).normalize();const r=new THREE.Vector3(-f.z,0,f.x);
  // size and screen position are derived from the view frustum so the mascot frames the same way on any aspect ratio
  const asp=camera.aspect,d=LEO.dist,vh=2*d*Math.tan(camera.fov*Math.PI/360);
- const portrait=asp<.9,h=LEO.hFrac*vh*(portrait?.72:1),xN=portrait?.28:asp<1.5?.54:.5,side=xN*vh*asp/2;
- const x=c.x+f.x*d+r.x*side,z=c.z+f.z*d+r.z*side;LEO.root.position.set(x,c.y-.7*(h/.77)-(portrait?.12:0),z);
+ const portrait=asp<.9,h=LEO.hFrac*vh*(portrait?.58:1),xN=portrait?.4:asp<1.5?.54:.5,side=xN*vh*asp/2;
+ // portrait (phones): the forecast strip covers the lower third, so MeiMei sits higher with her head and paw above it
+ const y=portrait?c.y+.11*vh-h:c.y-.7*(h/.77);
+ const x=c.x+f.x*d+r.x*side,z=c.z+f.z*d+r.z*side;LEO.root.position.set(x,y,z);
  LEO.root.rotation.y=Math.atan2(c.x-x,c.z-z)+LEO.yawFix;LEO.root.scale.setScalar(h)}
 APP.leo=(o)=>{Object.assign(LEO,o);placeLeo()};APP.leoInfo=()=>({ready:LEO.ready,pos:LEO.root.position.toArray(),s:LEO.root.scale.x,cam:camera.position.toArray(),fov:camera.fov,asp:camera.aspect,vis:LEO.root.visible,kids:LEO.inner.children.length});
 APP.leoClose=()=>{const p=LEO.root.position,r=LEO.root.rotation.y,h=LEO.root.scale.x;APP.look(p.x+Math.sin(r)*h*1.25,p.y+h*.5,p.z+Math.cos(r)*h*1.25,p.x,p.y+h*.45,p.z)};
