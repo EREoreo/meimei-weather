@@ -83,16 +83,21 @@ export function WeatherApp() {
       <div id="loading" className={ready ? 'done' : ''} aria-hidden={ready}>
         Building the world…
       </div>
-      <Headline weather={weather} hanzi={ui.hanzi} demo={demo} />
-      <TopBar hour={weather.hour} demo={ui.status === 'demo'} />
-      <Ticker weather={weather} hanzi={ui.hanzi} />
-      {ui.mode === 'forecast' && ui.forecast && (
-        <ForecastBar
-          forecast={ui.forecast}
-          offset={ui.offset}
-          onSelectDay={actions.selectDay}
-          onOffset={actions.setOffset}
-        />
+      {/* The HUD only mounts once real data is in: no placeholder values in the static HTML that could linger */}
+      {hasData && (
+        <>
+          <Headline weather={weather} hanzi={ui.hanzi} demo={demo} />
+          <TopBar hour={weather.hour} demo={ui.status === 'demo'} />
+          <Ticker weather={weather} hanzi={ui.hanzi} />
+          {ui.mode === 'forecast' && ui.forecast && (
+            <ForecastBar
+              forecast={ui.forecast}
+              offset={ui.offset}
+              onSelectDay={actions.selectDay}
+              onOffset={actions.setOffset}
+            />
+          )}
+        </>
       )}
       <div id="cut" ref={flashRef} />
     </>
