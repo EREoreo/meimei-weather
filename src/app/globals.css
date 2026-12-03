@@ -45,7 +45,7 @@ body.zh #zh{display:none}
 #days div em{font-style:normal;opacity:.6;font-weight:700}
 .tl{display:flex;gap:10px;align-items:center;background:rgba(15,20,45,.5);backdrop-filter:blur(6px);border-radius:12px;padding:6px 12px}
 .tl input{flex:1;accent-color:#ffd95a}
-#tlL{font-weight:800;font-size:13px;min-width:118px;text-align:right;cursor:pointer;white-space:nowrap}
+#tlL{font-weight:800;font-size:13px;min-width:86px;text-align:right;cursor:pointer;white-space:nowrap}
 #alert{display:none;margin-top:8px;background:#c0392b;color:#fff;font-weight:900;font-size:13px;padding:6px 12px;border-radius:999px;width:max-content;max-width:90vw;text-shadow:none;animation:pulse 2s infinite}
 @keyframes pulse{50%{opacity:.75}}
 .aq{padding:0 7px;border-radius:999px;color:#111;text-shadow:none}
@@ -75,3 +75,7 @@ body.zh #zh{display:none}
 #alert.show{display:block}
 #badge.show{display:block}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.tl-track{flex:1;position:relative;display:flex;flex-direction:column}
+.tl-track input{width:100%;accent-color:#ffd95a}
+.tl-now{position:absolute;top:2px;width:2px;height:12px;margin-left:-1px;background:#ff6b6b;border-radius:1px;pointer-events:none}
+.tl-ticks{display:flex;justify-content:space-between;font-size:10px;font-weight:700;opacity:.6;padding:0 2px;margin-top:-2px}
